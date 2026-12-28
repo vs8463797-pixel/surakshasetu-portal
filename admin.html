@@ -198,7 +198,7 @@
 
         <div style="margin-top:0.75rem;">
           <label for="payInstructions">Customer Instructions</label>
-          <textarea id="payInstructions" rows="2">Pay Now par click karte hi QR PNG download hoga; mobile par UPI app bhi open hoga.</textarea>
+          <textarea id="payInstructions" rows="2">Pay Now par click karte hi QR modal khulega; UTR submit karte hi admin dashboard mein record ho jayega.</textarea>
         </div>
 
         <div class="row">
@@ -220,7 +220,7 @@
       </section>
 
       <section class="card">
-        <h2>5. Submissions Queue (Owner Review)</h2>
+        <h2>5. Submissions Queue (UTR &amp; Requests Log)</h2>
         <div class="grid" style="margin-bottom:0.75rem;">
           <div>
             <label for="liveFeedUrl">Live Submissions Feed URL (GET)</label>
@@ -233,13 +233,14 @@
         </div>
         <div class="grid" style="margin-bottom:0.75rem;">
           <div>
-            <label for="reqSearch">Search Applicant / Insurer</label>
-            <input id="reqSearch" type="text" placeholder="Naam ya company search karein..." />
+            <label for="reqSearch">Search Applicant / Insurer / UTR</label>
+            <input id="reqSearch" type="text" placeholder="Naam, company ya UTR search karein..." />
           </div>
           <div>
             <label for="reqStatusFilter">Status Filter</label>
             <select id="reqStatusFilter">
               <option value="all">All</option>
+              <option value="Recorded">Recorded</option>
               <option value="Pending">Pending</option>
               <option value="Verified">Verified</option>
               <option value="Issued">Issued</option>
@@ -256,6 +257,7 @@
                 <th>Car</th>
                 <th>Quote</th>
                 <th>Phone</th>
+                <th>UTR</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -315,7 +317,7 @@
         payeeName: "SurakshaSetu Motor Desk",
         convenienceFee: 0,
         methods: { upi: true, netbanking: true, card: false },
-        instructions: "Pay Now par click karte hi QR PNG download hoga; mobile par UPI app bhi open hoga."
+        instructions: "Pay Now par click karte hi QR modal khulega; UTR submit karte hi admin dashboard mein record ho jayega."
       }
     };
 
@@ -457,11 +459,11 @@
       const all = getRequests();
 
       document.getElementById("kpiReqCount").textContent = String(all.length);
-      document.getElementById("kpiPending").textContent = String(all.filter(r => (r.status || "Pending") === "Pending").length);
+      document.getElementById("kpiPending").textContent = String(all.filter(r => ["Pending", "Recorded"].includes(r.status || "Pending")).length);
 
       const filtered = all.filter(r => {
         const matchSt = st === "all" || (r.status || "Pending") === st;
-        const matchQ = !q || `${r.name} ${r.insurer} ${r.car}`.toLowerCase().includes(q);
+        const matchQ = !q || `${r.name} ${r.insurer} ${r.car} ${r.utr || ""}`.toLowerCase().includes(q);
         return matchSt && matchQ;
       });
 
@@ -469,7 +471,7 @@
       if (!filtered.length) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 6;
+        td.colSpan = 7;
         td.textContent = "Koi record nahi mila.";
         tr.appendChild(td);
         requestsBody.appendChild(tr);
@@ -478,23 +480,23 @@
 
       filtered.forEach((r, idx) => {
         const tr = document.createElement("tr");
-        [r.name, r.insurer, r.car, r.quote, r.phone].forEach((val) => {
+        [r.name, r.insurer, r.car, r.quote, r.phone, r.utr].forEach((val) => {
           const td = document.createElement("td");
           td.textContent = val || "-";
           tr.appendChild(td);
         });
         const tdSt = document.createElement("td");
         const sel = document.createElement("select");
-        ["Pending", "Verified", "Issued", "Rejected"].forEach(optVal => {
+        ["Recorded", "Pending", "Verified", "Issued", "Rejected"].forEach(optVal => {
           const opt = document.createElement("option");
           opt.value = optVal;
           opt.textContent = optVal;
-          if ((r.status || "Pending") === optVal) opt.selected = true;
+          if ((r.status || "Recorded") === optVal) opt.selected = true;
           sel.appendChild(opt);
         });
         sel.addEventListener("change", () => {
           const updated = getRequests();
-          const realIndex = updated.findIndex(item => item.phone === r.phone && item.name === r.name && item.quote === r.quote);
+          const realIndex = updated.findIndex(item => item.phone === r.phone && item.name === r.name && item.quote === r.quote && (item.utr || "") === (r.utr || ""));
           const targetIdx = realIndex >= 0 ? realIndex : idx;
           if (updated[targetIdx]) {
             updated[targetIdx].status = sel.value;
@@ -523,11 +525,11 @@
         const remoteRows = Array.isArray(data) ? data : (data.rows || []);
 
         const current = getRequests();
-        const seen = new Set(current.map(r => `${r.phone}|${r.name}|${r.car}|${r.quote}`));
+        const seen = new Set(current.map(r => `${r.phone}|${r.name}|${r.car}|${r.quote}|${r.utr || ""}`));
         const merged = [...current];
 
         remoteRows.forEach(r => {
-          const key = `${r.phone || ""}|${r.name || ""}|${r.car || ""}|${r.quote || ""}`;
+          const key = `${r.phone || ""}|${r.name || ""}|${r.car || ""}|${r.quote || ""}|${r.utr || ""}`;
           if (!seen.has(key)) {
             seen.add(key);
             merged.unshift({
@@ -536,7 +538,8 @@
               car: r.car || "-",
               quote: r.quote || "-",
               phone: r.phone || "-",
-              status: r.status || "Pending"
+              utr: r.utr || "-",
+              status: r.status || "Recorded"
             });
           }
         });
@@ -639,10 +642,10 @@
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       const rows = getRequests();
-      const header = ["Applicant", "Insurer", "Car", "Quote", "Phone", "Status"];
+      const header = ["Applicant", "Insurer", "Car", "Quote", "Phone", "UTR", "Status"];
       const lines = [header.join(",")];
       rows.forEach(r => {
-        const vals = [r.name, r.insurer, r.car, r.quote, r.phone, r.status || "Pending"]
+        const vals = [r.name, r.insurer, r.car, r.quote, r.phone, r.utr || "", r.status || "Recorded"]
           .map(v => `"${String(v || "").replace(/"/g, '""')}"`);
         lines.push(vals.join(","));
       });
