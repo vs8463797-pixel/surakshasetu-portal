@@ -80,7 +80,7 @@
 
       <section class="kpis">
         <div class="kpi"><div class="hint" style="margin:0;">Slab Range</div><div class="val" id="kpiSlab">₹10k–₹20k</div></div>
-        <div class="kpi"><div class="hint" style="margin:0;">Active UPI</div><div class="val" id="kpiUpi" style="font-size:1rem;">7300384484@ybl</div></div>
+        <div class="kpi"><div class="hint" style="margin:0;">Active UPI</div><div class="val" id="kpiUpi" style="font-size:1rem;">9057384484@amazonpay</div></div>
         <div class="kpi"><div class="hint" style="margin:0;">Total Requests</div><div class="val" id="kpiReqCount">0</div></div>
         <div class="kpi"><div class="hint" style="margin:0;">Pending Review</div><div class="val" id="kpiPending" style="color:var(--warn);">0</div></div>
       </section>
@@ -178,7 +178,7 @@
           </div>
           <div>
             <label for="payUpiId">UPI ID</label>
-            <input id="payUpiId" type="text" value="7300384484@ybl" />
+            <input id="payUpiId" type="text" value="9057384484@amazonpay" />
           </div>
           <div>
             <label for="payPayee">Payee Name</label>
@@ -272,6 +272,7 @@
 
   <script>
     const PIN = "2026";
+    const DEFAULT_UPI_ID = "9057384484@amazonpay";
     const DRAFT_KEY = "surakshasetu_config_draft_v2";
     const LIVE_KEY = "surakshasetu_live_config_v1";
     const REQ_KEY = "surakshasetu_demo_requests_v1";
@@ -295,6 +296,27 @@
       "United India Insurance": 0.96,
       "National Insurance": 0.96,
       "The Oriental Insurance": 0.97
+    };
+
+    const DEFAULT_CONFIG = {
+      portalName: "SurakshaSetu Motor Desk",
+      defaultTheme: "maroon",
+      slab: { min: 10000, max: 20000, currency: "INR" },
+      defaultRtoZone: "DL",
+      defaultNcb: 0.25,
+      whatsappNumber: "917300384484",
+      submissionsWebhookUrl: "",
+      insurersCount: { private: 13, psu: 4 },
+      insurerFactors: DEFAULT_FACTORS,
+      payment: {
+        enabled: true,
+        heading: "UPI Payment & QR Code",
+        upiId: DEFAULT_UPI_ID,
+        payeeName: "SurakshaSetu Motor Desk",
+        convenienceFee: 0,
+        methods: { upi: true, netbanking: true, card: false },
+        instructions: "Pay Now par click karte hi QR PNG download hoga; mobile par UPI app bhi open hoga."
+      }
     };
 
     const fields = {
@@ -368,7 +390,7 @@
         payment: {
           enabled: fields.payEnabled.value === "true",
           heading: fields.payHeading.value.trim() || "UPI Payment & QR Code",
-          upiId: fields.payUpiId.value.trim() || "7300384484@ybl",
+          upiId: fields.payUpiId.value.trim() || DEFAULT_UPI_ID,
           payeeName: fields.payPayee.value.trim() || "SurakshaSetu Motor Desk",
           convenienceFee: Math.max(0, Number(fields.payFee.value) || 0),
           methods: {
@@ -383,7 +405,7 @@
 
     function updateKpis(cfg) {
       document.getElementById("kpiSlab").textContent = `₹${Math.round(cfg.slab.min / 1000)}k–₹${Math.round(cfg.slab.max / 1000)}k`;
-      document.getElementById("kpiUpi").textContent = cfg.payment.upiId || "7300384484@ybl";
+      document.getElementById("kpiUpi").textContent = cfg.payment.upiId || DEFAULT_UPI_ID;
     }
 
     function syncPreview() {
@@ -409,7 +431,7 @@
       const pay = cfg.payment || {};
       fields.payEnabled.value = String(pay.enabled !== false);
       fields.payHeading.value = pay.heading ?? "UPI Payment & QR Code";
-      fields.payUpiId.value = pay.upiId ?? "7300384484@ybl";
+      fields.payUpiId.value = pay.upiId ?? DEFAULT_UPI_ID;
       fields.payPayee.value = pay.payeeName ?? "SurakshaSetu Motor Desk";
       fields.payFee.value = String(pay.convenienceFee ?? 0);
       fields.mUpi.checked = pay.methods?.upi !== false;
@@ -586,25 +608,7 @@
     document.getElementById("resetDefaultBtn").addEventListener("click", () => {
       localStorage.removeItem(DRAFT_KEY);
       localStorage.removeItem(LIVE_KEY);
-      applyConfig({
-        portalName: "SurakshaSetu Motor Desk",
-        defaultTheme: "maroon",
-        slab: { min: 10000, max: 20000 },
-        defaultRtoZone: "DL",
-        defaultNcb: 0.25,
-        whatsappNumber: "917300384484",
-        submissionsWebhookUrl: "",
-        insurerFactors: DEFAULT_FACTORS,
-        payment: {
-          enabled: true,
-          heading: "UPI Payment & QR Code",
-          upiId: "7300384484@ybl",
-          payeeName: "SurakshaSetu Motor Desk",
-          convenienceFee: 0,
-          methods: { upi: true, netbanking: true, card: false },
-          instructions: "Pay Now par click karte hi QR PNG download hoga; mobile par UPI app bhi open hoga."
-        }
-      });
+      applyConfig(DEFAULT_CONFIG);
       statusMsg.textContent = "Default settings restore ho gayin.";
     });
 
