@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SurakshaSetu Motor Desk — Royal Maroon & Gold Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root, [data-theme="maroon"] {
       --primary: #5c1124;
@@ -316,8 +317,15 @@
           <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:0.75rem;">
             <canvas id="upiQrCanvas" width="180" height="180" style="border:1px solid var(--border);border-radius:10px;background:#fff;"></canvas>
             <div style="display:flex;flex-direction:column;gap:0.6rem;flex:1;min-width:220px;">
-              <div class="note">UPI ID: <strong id="upiIdText">7300384484@ybl</strong> | Payee: <strong id="payeeText">SurakshaSetu Motor Desk</strong></div>
-              <a id="upiAppLink" href="#" class="select-btn" style="text-align:center;text-decoration:none;">Open UPI App</a>
+              <div class="note">
+                UPI ID: <strong id="upiIdText">9057384484@amazonpay</strong> |
+                Payee: <strong id="payeeText">SurakshaSetu Motor Desk</strong> |
+                Amount: <strong id="upiAmountText">₹15,000</strong>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" id="copyUpiBtn" class="theme-btn" style="color:var(--text);border-color:var(--border);">Copy UPI ID</button>
+                <a id="upiAppLink" href="#" class="select-btn" style="text-align:center;text-decoration:none;flex:1;">Open UPI App</a>
+              </div>
               <button type="button" id="payNowQrBtn" class="submit-btn">Pay Now &amp; Download QR</button>
               <div class="note" id="upiStatus">QR aur UPI link ready hain.</div>
             </div>
@@ -346,7 +354,7 @@
   </a>
 
   <script>
-    const FALLBACK_UPI_ID = "7300384484@ybl";
+    const FALLBACK_UPI_ID = "9057384484@amazonpay";
     const REQ_KEY = "surakshasetu_demo_requests_v1";
 
     const DEFAULT_CONFIG = {
@@ -422,6 +430,11 @@
     const form = document.getElementById("insuranceForm");
     const summaryBox = document.getElementById("summaryBox");
 
+    function getEffectiveUpiId() {
+      const configured = (portalConfig.payment?.upiId || "").trim();
+      return configured || FALLBACK_UPI_ID;
+    }
+
     function setTheme(theme) {
       const valid = ["maroon", "saffron", "dark"].includes(theme) ? theme : "maroon";
       document.body.setAttribute("data-theme", valid);
@@ -491,7 +504,7 @@
       box.style.display = "block";
       document.getElementById("payHeading").textContent = pay.heading || "UPI Payment & QR Code";
       document.getElementById("payInstructions").textContent = pay.instructions || DEFAULT_CONFIG.payment.instructions;
-      document.getElementById("upiIdText").textContent = (pay.upiId || FALLBACK_UPI_ID).trim();
+      document.getElementById("upiIdText").textContent = getEffectiveUpiId();
       document.getElementById("payeeText").textContent = (pay.payeeName || "SurakshaSetu Motor Desk").trim();
 
       const methods = pay.methods || DEFAULT_CONFIG.payment.methods;
@@ -522,79 +535,42 @@
     function buildUpiUri(amount) {
       const pay = portalConfig.payment || DEFAULT_CONFIG.payment;
       const params = new URLSearchParams({
-        pa: (pay.upiId || FALLBACK_UPI_ID).trim(),
+        pa: getEffectiveUpiId(),
         pn: (pay.payeeName || "SurakshaSetu Motor Desk").trim(),
-        am: String(amount),
+        am: String(Math.round(amount)),
         cu: "INR",
         tn: "Motor Insurance Quote"
       });
       return `upi://pay?${params.toString()}`;
     }
 
-    function drawQrMatrixOnCanvas(canvas, text) {
+    async function drawQrMatrixOnCanvas(canvas, text) {
+      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        await window.QRCode.toCanvas(canvas, text, {
+          width: 180,
+          margin: 2,
+          errorCorrectionLevel: "M",
+          color: { dark: "#111827", light: "#ffffff" }
+        });
+        return;
+      }
       const ctx = canvas.getContext("2d");
-      const size = canvas.width;
-      const cells = 25;
-      const pad = 12;
-      const cellSize = (size - pad * 2) / cells;
-
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, size, size);
-
-      const matrix = Array.from({ length: cells }, () => Array(cells).fill(0));
-      const reserved = Array.from({ length: cells }, () => Array(cells).fill(false));
-
-      function placeFinder(r0, c0) {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = r0 + r, cc = c0 + c;
-            if (rr < 0 || cc < 0 || rr >= cells || cc >= cells) continue;
-            reserved[rr][cc] = true;
-            const inBorder = r === 0 || r === 6 || c === 0 || c === 6;
-            const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            matrix[rr][cc] = (r >= 0 && r <= 6 && c >= 0 && c <= 6 && (inBorder || inCenter)) ? 1 : 0;
-          }
-        }
-      }
-      placeFinder(0, 0);
-      placeFinder(0, cells - 7);
-      placeFinder(cells - 7, 0);
-
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      let idx = 0;
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          if (reserved[r][c]) continue;
-          matrix[r][c] = ((hash >>> (idx % 24)) ^ ((r * 31 + c * 17 + idx) & 7)) & 1;
-          idx++;
-        }
-      }
-
-      ctx.fillStyle = "#111827";
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          if (matrix[r][c]) {
-            ctx.fillRect(
-              Math.round(pad + c * cellSize),
-              Math.round(pad + r * cellSize),
-              Math.ceil(cellSize),
-              Math.ceil(cellSize)
-            );
-          }
-        }
-      }
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#991b1b";
+      ctx.font = "600 12px system-ui, sans-serif";
+      ctx.fillText("QR library unavailable", 28, 84);
+      ctx.fillText("Use UPI ID to pay", 34, 104);
     }
 
-    function syncUpiPaymentWidget() {
+    async function syncUpiPaymentWidget() {
       const { clampedTotal } = calculatePremium();
+      const upiId = getEffectiveUpiId();
+      document.getElementById("upiIdText").textContent = upiId;
+      document.getElementById("upiAmountText").textContent = `₹${clampedTotal.toLocaleString("en-IN")}`;
       const uri = buildUpiUri(clampedTotal);
       document.getElementById("upiAppLink").href = uri;
-      drawQrMatrixOnCanvas(document.getElementById("upiQrCanvas"), uri);
+      await drawQrMatrixOnCanvas(document.getElementById("upiQrCanvas"), uri);
     }
 
     function downloadQrPng(amount) {
@@ -604,6 +580,16 @@
       a.href = canvas.toDataURL("image/png");
       a.click();
     }
+
+    document.getElementById("copyUpiBtn").addEventListener("click", async () => {
+      const upiId = getEffectiveUpiId();
+      try {
+        await navigator.clipboard.writeText(upiId);
+        document.getElementById("upiStatus").textContent = `UPI ID copied: ${upiId}`;
+      } catch {
+        document.getElementById("upiStatus").textContent = `UPI ID: ${upiId}`;
+      }
+    });
 
     function renderInsurerGrid() {
       const q = searchInput.value.trim().toLowerCase();
@@ -650,8 +636,8 @@
       });
     }
 
-    document.getElementById("payNowQrBtn").addEventListener("click", () => {
-      syncUpiPaymentWidget();
+    document.getElementById("payNowQrBtn").addEventListener("click", async () => {
+      await syncUpiPaymentWidget();
       const { clampedTotal } = calculatePremium();
       downloadQrPng(clampedTotal);
       const uri = buildUpiUri(clampedTotal);
@@ -778,7 +764,7 @@
 
       renderPaymentSection();
       renderInsurerGrid();
-      syncUpiPaymentWidget();
+      await syncUpiPaymentWidget();
     }
 
     initPortal();
