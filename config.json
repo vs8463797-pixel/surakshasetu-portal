@@ -1,0 +1,49 @@
+{
+  "portalName": "SurakshaSetu Motor Desk",
+  "defaultTheme": "maroon",
+  "slab": {
+    "min": 10000,
+    "max": 20000,
+    "currency": "INR"
+  },
+  "defaultRtoZone": "DL",
+  "defaultNcb": 0.25,
+  "whatsappNumber": "917300384484",
+  "submissionsWebhookUrl": "",
+  "insurersCount": {
+    "private": 13,
+    "psu": 4
+  },
+  "insurerFactors": {
+    "ICICI Lombard": 1.03,
+    "HDFC ERGO": 1.04,
+    "TATA AIG": 1.02,
+    "Bajaj Allianz (Bajaj General)": 1.00,
+    "SBI General": 0.99,
+    "Go Digit": 0.98,
+    "ACKO": 0.96,
+    "Cholamandalam MS": 0.99,
+    "Reliance General (IndusInd General)": 0.98,
+    "Royal Sundaram": 1.01,
+    "IFFCO-Tokio": 1.00,
+    "Zurich Kotak General": 1.02,
+    "Liberty General": 0.99,
+    "The New India Assurance": 0.97,
+    "United India Insurance": 0.96,
+    "National Insurance": 0.96,
+    "The Oriental Insurance": 0.97
+  },
+  "payment": {
+    "enabled": true,
+    "heading": "UPI Payment & QR Code",
+    "upiId": "7300384484@ybl",
+    "payeeName": "SurakshaSetu Motor Desk",
+    "convenienceFee": 0,
+    "methods": {
+      "upi": true,
+      "netbanking": true,
+      "card": false
+    },
+    "instructions": "Pay Now par click karte hi QR PNG download hoga; mobile par UPI app bhi open hoga."
+  }
+}
