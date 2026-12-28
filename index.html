@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SurakshaSetu Motor Desk — Royal Maroon & Gold Portal</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root, [data-theme="maroon"] {
+      --primary: #5c1124;
+      --primary-dark: #3b0916;
+      --accent: #d49b27;
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --surface-soft: #fdf8ef;
+      --text: #23171b;
+      --muted: #5c4b51;
+      --border: #e5d5c0;
+      --banner-bg: #fff8eb;
+      --banner-border: #eab308;
+      --footer-bg: #260911;
+    }
+
+    [data-theme="saffron"] {
+      --primary: #d95d1a;
+      --primary-dark: #a6410d;
+      --accent: #eab308;
+      --bg: #fffaf3;
+      --card: #ffffff;
+      --surface-soft: #fff4e5;
+      --text: #271b14;
+      --muted: #665042;
+      --border: #f0d7b8;
+      --banner-bg: #fff3d6;
+      --banner-border: #d97706;
+      --footer-bg: #2b1408;
+    }
+
+    [data-theme="dark"] {
+      --primary: #9e2a47;
+      --primary-dark: #6f1a30;
+      --accent: #f0b93b;
+      --bg: #0f1117;
+      --card: #181c26;
+      --surface-soft: #202533;
+      --text: #f3f4f6;
+      --muted: #b8c0d0;
+      --border: #2e3548;
+      --banner-bg: #231d14;
+      --banner-border: #d49b27;
+      --footer-bg: #090b10;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; transition: background 0.25s, color 0.25s; }
+    header { background: var(--primary); color: #fff; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; border-bottom: 3px solid var(--accent); }
+    nav { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; }
+    nav a { color: #fff; text-decoration: none; font-size: 0.95rem; }
+    .theme-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .theme-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+    .theme-btn.active { background: var(--accent); color: #1a1205; border-color: var(--accent); }
+
+    .hero { background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent)); color: #fff; padding: 2.3rem 5%; text-align: center; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 2rem 5%; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); margin-bottom: 1.5rem; }
+    h2 { color: var(--accent); margin-bottom: 0.75rem; font-size: 1.35rem; }
+    [data-theme="maroon"] h2, [data-theme="saffron"] h2 { color: var(--primary); }
+
+    .toolbar { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .toolbar input, .toolbar select { flex: 1; min-width: 200px; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); }
+    .insurer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 0.9rem; }
+    .insurer-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 0.95rem; background: var(--surface-soft); display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
+    .insurer-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(212, 155, 39, 0.25); }
+    .type-tag { font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; display: inline-block; width: fit-content; }
+    .type-private { background: #fef3c7; color: #78350f; }
+    .type-psu { background: #fce7f3; color: #831843; }
+    .insurer-price { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+    [data-theme="maroon"] .insurer-price, [data-theme="saffron"] .insurer-price { color: var(--primary); }
+    .select-btn { background: var(--accent); color: #1a1205; border: none; padding: 0.55rem 0.75rem; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+
+    form { display: grid; gap: 1rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.35rem; }
+    input, select, textarea { width: 100%; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: var(--card); color: var(--text); }
+    .radio-group, .checks { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+    .radio-card, .check-item { flex: 1; min-width: 210px; border: 1.5px solid var(--border); border-radius: 10px; padding: 0.75rem; cursor: pointer; display: flex; align-items: center; gap: 0.55rem; background: var(--surface-soft); }
+    .radio-card input, .check-item input { width: auto; }
+
+    .quote-banner { background: var(--banner-bg); border: 1.5px solid var(--banner-border); border-radius: 10px; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+    .quote-amount { font-size: 1.65rem; font-weight: 800; color: var(--accent); }
+    [data-theme="maroon"] .quote-amount, [data-theme="saffron"] .quote-amount { color: var(--primary); }
+    .slab-tag { font-size: 0.85rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 999px; background: #dcfce7; color: #166534; }
+    .slab-tag.clamped { background: #fef3c7; color: #92400e; }
+
+    .submit-btn { background: var(--primary); color: #fff; border: 1px solid var(--accent); padding: 0.9rem 1.25rem; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .submit-btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); padding: 0.7rem 1rem; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 0.5rem; }
+    .summary { display: none; background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 1.25rem; border-radius: 10px; margin-top: 1rem; }
+    .note { font-size: 0.85rem; color: var(--muted); }
+    footer { background: var(--footer-bg); color: #e5e7eb; padding: 1.5rem 5%; text-align: center; font-size: 0.85rem; border-top: 2px solid var(--accent); }
+
+    .inline-qr-wrap { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 0.75rem; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem; }
+    .qr-frame { background: #ffffff; padding: 10px; border: 1px solid var(--border); border-radius: 10px; }
+    .qr-frame img { width: 190px; height: 190px; object-fit: contain; display: block; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(38, 16, 24, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { max-width: 450px; width: 100%; text-align: center; border-color: var(--accent); margin: auto; display: grid; gap: 0.65rem; }
+
+    .wa-float {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 9990;
+      background: #25d366;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.78rem 1.05rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      animation: waPop 1.8s ease-in-out infinite;
+    }
+    .wa-float:hover { transform: scale(1.05); }
+    @keyframes waPop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+  </style>
+</head>
+<body data-theme="maroon">
+  <header>
+    <strong id="brandTitle">SurakshaSetu Motor Desk</strong>
+    <nav>
+      <a href="#insurers">Companies</a>
+      <a href="#apply">Calculator &amp; Form</a>
+      <div class="theme-btns" aria-label="Theme Switcher">
+        <button type="button" class="theme-btn active" data-theme-btn="maroon">Royal Maroon</button>
+        <button type="button" class="theme-btn" data-theme-btn="saffron">Saffron Gold</button>
+        <button type="button" class="theme-btn" data-theme-btn="dark">Dark Mode</button>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Apni Pasand Ki Company Se Car Insurance</h1>
+    <p>13 Private Sector aur 4 PSU insurers — Thar Roxx &amp; Swift Dzire (₹10,000–₹20,000 slab).</p>
+  </section>
+
+  <main class="container">
+    <section id="insurers" class="card">
+      <h2>1. Company Chunein (17 Available Insurers)</h2>
+      <div class="toolbar">
+        <input id="searchInsurer" type="text" placeholder="Company ka naam search karein..." />
+        <select id="filterSector">
+          <option value="all">All Sectors (17)</option>
+          <option value="private">Private Sector (13)</option>
+          <option value="psu">Government / PSU (4)</option>
+        </select>
+      </div>
+      <div id="insurerGrid" class="insurer-grid"></div>
+    </section>
+
+    <section id="apply" class="card">
+      <h2>2. Motor Insurance Calculator &amp; Application Form</h2>
+      <form id="insuranceForm">
+        <div class="form-grid">
+          <div>
+            <label for="insurer">Selected Insurance Company *</label>
+            <select id="insurer" required>
+              <option value="">-- Insurer Name Select Karein --</option>
+              <optgroup label="Private Sector Companies (13)">
+                <option>ICICI Lombard</option>
+                <option>HDFC ERGO</option>
+                <option>TATA AIG</option>
+                <option>Bajaj Allianz (Bajaj General)</option>
+                <option>SBI General</option>
+                <option>Go Digit</option>
+                <option>ACKO</option>
+                <option>Cholamandalam MS</option>
+                <option>Reliance General (IndusInd General)</option>
+                <option>Royal Sundaram</option>
+                <option>IFFCO-Tokio</option>
+                <option>Zurich Kotak General</option>
+                <option>Liberty General</option>
+              </optgroup>
+              <optgroup label="Government / PSU Companies (4)">
+                <option>The New India Assurance</option>
+                <option>United India Insurance</option>
+                <option>National Insurance</option>
+                <option>The Oriental Insurance</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label for="rto">RTO Zone</label>
+            <select id="rto">
+              <option value="1.09" data-code="DL" selected>DL — Delhi NCR (Zone A)</option>
+              <option value="1.12" data-code="MH">MH — Maharashtra (Mumbai / Pune / Nagpur)</option>
+              <option value="1.00" data-code="RJ">RJ — Rajasthan (Jaipur / Jodhpur / Udaipur)</option>
+              <option value="1.10" data-code="KA">KA — Karnataka (Bengaluru / Mysuru)</option>
+              <option value="1.04" data-code="TN">TN — Tamil Nadu (Chennai / Coimbatore)</option>
+              <option value="1.02" data-code="GJ">GJ — Gujarat (Ahmedabad / Surat / Vadodara)</option>
+              <option value="1.03" data-code="UP">UP — Uttar Pradesh (Lucknow / Noida / Ghaziabad)</option>
+              <option value="1.05" data-code="HR">HR — Haryana (Gurugram / Faridabad)</option>
+              <option value="1.06" data-code="TS">TS — Telangana (Hyderabad)</option>
+              <option value="1.00" data-code="AP">AP — Andhra Pradesh (Vijayawada / Visakhapatnam)</option>
+              <option value="1.01" data-code="WB">WB — West Bengal (Kolkata)</option>
+              <option value="1.00" data-code="PB">PB — Punjab (Chandigarh / Mohali / Ludhiana)</option>
+              <option value="0.98" data-code="MP">MP — Madhya Pradesh (Indore / Bhopal)</option>
+              <option value="1.00" data-code="KL">KL — Kerala (Kochi / Thiruvananthapuram)</option>
+              <option value="0.97" data-code="BR">BR — Bihar (Patna)</option>
+              <option value="0.96" data-code="CG">CG — Chhattisgarh (Raipur)</option>
+              <option value="0.97" data-code="OD">OD — Odisha (Bhubaneswar / Cuttack)</option>
+              <option value="0.97" data-code="JH">JH — Jharkhand (Ranchi)</option>
+              <option value="0.96" data-code="AS">AS — Assam (Guwahati)</option>
+              <option value="0.98" data-code="UK">UK — Uttarakhand (Dehradun)</option>
+              <option value="0.96" data-code="HP">HP — Himachal Pradesh (Shimla)</option>
+              <option value="0.98" data-code="GA">GA — Goa</option>
+              <option value="1.02" data-code="CH">CH — Chandigarh</option>
+              <option value="0.96" data-code="JK">JK — Jammu &amp; Kashmir</option>
+              <option value="0.95" data-code="LA">LA — Ladakh</option>
+              <option value="0.95" data-code="PY">PY — Puducherry</option>
+              <option value="0.95" data-code="NE">NE — North-East States</option>
+              <option value="0.95" data-code="OTHER">OTHER — Other RTO Zones</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="ncb">NCB — No Claim Bonus</label>
+            <select id="ncb">
+              <option value="0">0% (New / Claimed)</option>
+              <option value="0.20">20%</option>
+              <option value="0.25" selected>25%</option>
+              <option value="0.35">35%</option>
+              <option value="0.50">50%</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="idv">IDV — Insured Declared Value (₹)</label>
+            <input id="idv" type="number" step="10000" min="300000" max="2500000" value="1250000" />
+          </div>
+        </div>
+
+        <div>
+          <label>Car Chunein (Donon mein se kaun si car ka insurance karvana hai?) *</label>
+          <div class="radio-group">
+            <label class="radio-card">
+              <input type="radio" name="car" value="Mahindra Thar Roxx" data-base="15800" data-tp="5200" data-idv="1250000" checked />
+              <span><strong>Mahindra Thar Roxx</strong><br /><small>Default IDV: ₹12,50,000</small></span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="car" value="Maruti Suzuki Swift Dzire" data-base="10600" data-tp="3400" data-idv="680000" />
+              <span><strong>Maruti Suzuki Swift Dzire</strong><br /><small>Default IDV: ₹6,80,000</small></span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label>Add-ons</label>
+          <div class="checks">
+            <label class="check-item"><input type="checkbox" class="addon" value="1800" checked /> Zero Depreciation (+₹1,800)</label>
+            <label class="check-item"><input type="checkbox" class="addon" value="1200" /> Engine Protect (+₹1,200)</label>
+            <label class="check-item"><input type="checkbox" class="addon" value="650" checked /> Roadside Assistance (+₹650)</label>
+          </div>
+        </div>
+
+        <div class="quote-banner">
+          <div>
+            <div class="note" id="rawBreakdown">Loading calculation...</div>
+            <div class="quote-amount" id="quoteDisplay">₹15,000</div>
+          </div>
+          <span class="slab-tag" id="slabStatus">Slab: ₹10,000 – ₹20,000</span>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="fullName">Applicant Full Name *</label>
+            <input id="fullName" type="text" placeholder="Poora naam likhein" required />
+          </div>
+          <div>
+            <label for="phone">Primary Mobile Number *</label>
+            <input id="phone" type="tel" pattern="[0-9]{10}" placeholder="10-digit mobile number" required />
+          </div>
+          <div>
+            <label for="altPhone">Alternate / Secondary Mobile Number</label>
+            <input id="altPhone" type="tel" pattern="[0-9]{10}" placeholder="Optional 10-digit number" />
+          </div>
+          <div>
+            <label for="pan">PAN Card Number *</label>
+            <input id="pan" type="text" maxlength="10" placeholder="ABCDE1234F" required />
+          </div>
+          <div>
+            <label for="aadhaarRef">Aadhaar Reference / Masked ID *</label>
+            <input id="aadhaarRef" type="text" value="[Aadhaar Redacted]" required />
+          </div>
+        </div>
+
+        <div>
+          <label for="address">Complete Address *</label>
+          <textarea id="address" rows="2" placeholder="House No., Street, Area, New Delhi, PIN" required></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="addressProof">Address Proof Upload *</label>
+            <input id="addressProof" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
+          </div>
+          <div>
+            <label for="photo1">Passport Size Photo 1 (Compulsory) *</label>
+            <input id="photo1" type="file" accept=".jpg,.jpeg,.png" required />
+          </div>
+          <div>
+            <label for="photo2">Passport Size Photo 2 (Compulsory) *</label>
+            <input id="photo2" type="file" accept=".jpg,.jpeg,.png" required />
+          </div>
+        </div>
+
+        <div id="paymentBox" class="card" style="padding:1rem;margin:0;">
+          <h3 id="payHeading" style="font-size:1.05rem;margin-bottom:0.35rem;">UPI Payment &amp; QR Code</h3>
+          <p class="note" id="payInstructions">QR scan karke payment karein ya submit ke baad UTR modal mein daalein.</p>
+          <div id="payMethods" class="checks" style="margin-top:0.6rem;"></div>
+
+          <div class="inline-qr-wrap">
+            <div class="qr-frame">
+              <img id="inlineQrImg" src="" alt="UPI QR Code" />
+            </div>
+            <div style="display:grid;gap:0.55rem;flex:1;min-width:220px;">
+              <div class="note">
+                UPI ID: <strong id="inlineUpiText">9057384484@amazonpay</strong> |
+                Amount: <strong id="inlineAmtText">₹15,000</strong>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" class="theme-btn" id="copyInlineUpiBtn" style="color:var(--text);border-color:var(--border);">Copy UPI ID</button>
+                <button type="button" class="theme-btn" id="downloadInlineQrBtn" style="color:var(--text);border-color:var(--border);">Download QR (.JPG)</button>
+                <button type="button" class="select-btn" id="openPayModalBtn">Open UTR Modal</button>
+              </div>
+              <div class="note" id="inlineQrStatus">QR ready hai.</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="submit-btn" type="submit">Proceed to Payment &amp; Submit UTR</button>
+      </form>
+      <div id="summaryBox" class="summary"></div>
+    </section>
+  </main>
+
+  <div id="qrPaymentModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="card modal-card">
+      <h3 id="qrModalTitle" style="color:var(--primary);">Scan QR or Open UPI App to Pay</h3>
+      <p class="note">Payable Amount: <strong id="modalPayAmt" style="color:var(--primary);">₹15,000</strong></p>
+
+      <div class="qr-frame" style="margin:0 auto;">
+        <img id="merchantQrImg" src="" alt="SurakshaSetu Payment QR" />
+      </div>
+
+      <p class="note">
+        UPI ID: <strong id="displayUpiId">9057384484@amazonpay</strong>
+        <button type="button" class="theme-btn" id="copyUpiModalBtn" style="color:var(--text);border-color:var(--border);margin-left:6px;">Copy</button>
+      </p>
+
+      <a id="openUpiAppLink" href="upi://pay?pa=9057384484@amazonpay&pn=SurakshaSetu%20Motor%20Desk&cu=INR" style="display:block;text-decoration:none;background:#fef3c7;color:#5c0e24;border:1px solid #d97706;padding:11px;border-radius:10px;font-weight:700;">
+        Open UPI App (Manual Amount Entry)
+      </a>
+
+      <button type="button" class="btn-secondary" id="downloadQrModalBtn">Download QR Code (.JPG) Again</button>
+
+      <input id="payerNameInput" type="text" placeholder="Enter Your Full Name" />
+      <input id="payerAddressInput" type="text" placeholder="Enter Your Complete Address" />
+      <input id="utrRefInput" type="text" placeholder="Enter UPI Ref / UTR Number *" required />
+
+      <button type="button" class="submit-btn" id="submitUtrBtn">Submit UTR &amp; Record Request</button>
+      <button type="button" class="btn-secondary" id="closeQrModalBtn">Cancel</button>
+      <p class="note" id="modalUpiStatus">QR ready hai.</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>Demo Multi-Insurer Portal — Live policy issuance ke liye IRDAI compliance, insurer API/CKYC, aur encrypted backend zaroori hai.</p>
+  </footer>
+
+  <a
+    id="waFloatLink"
+    class="wa-float"
+    href="https://wa.me/917300384484?text=Namaste%20SurakshaSetu%20Motor%20Desk%2C%20mujhe%20car%20insurance%20ki%20jankari%20chahiye."
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="WhatsApp par contact karein"
+  >
+    WhatsApp Chat
+  </a>
+
+  <script>
+    const FALLBACK_UPI_ID = "9057384484@amazonpay";
+    const REQ_KEY = "surakshasetu_demo_requests_v1";
+
+    const DEFAULT_CONFIG = {
+      portalName: "SurakshaSetu Motor Desk",
+      defaultTheme: "maroon",
+      slab: { min: 10000, max: 20000, currency: "INR" },
+      defaultRtoZone: "DL",
+      defaultNcb: 0.25,
+      whatsappNumber: "917300384484",
+      submissionsWebhookUrl: "",
+      insurersCount: { private: 13, psu: 4 },
+      insurerFactors: {
+        "ICICI Lombard": 1.03,
+        "HDFC ERGO": 1.04,
+        "TATA AIG": 1.02,
+        "Bajaj Allianz (Bajaj General)": 1.00,
+        "SBI General": 0.99,
+        "Go Digit": 0.98,
+        "ACKO": 0.96,
+        "Cholamandalam MS": 0.99,
+        "Reliance General (IndusInd General)": 0.98,
+        "Royal Sundaram": 1.01,
+        "IFFCO-Tokio": 1.00,
+        "Zurich Kotak General": 1.02,
+        "Liberty General": 0.99,
+        "The New India Assurance": 0.97,
+        "United India Insurance": 0.96,
+        "National Insurance": 0.96,
+        "The Oriental Insurance": 0.97
+      },
+      payment: {
+        enabled: true,
+        heading: "UPI Payment & QR Code",
+        upiId: FALLBACK_UPI_ID,
+        payeeName: "SurakshaSetu Motor Desk",
+        convenienceFee: 0,
+        methods: { upi: true, netbanking: true, card: false },
+        instructions: "QR scan karke payment karein ya submit ke baad UTR modal mein daalein."
+      }
+    };
+
+    const INSURERS = [
+      { name: "ICICI Lombard", sector: "private" },
+      { name: "HDFC ERGO", sector: "private" },
+      { name: "TATA AIG", sector: "private" },
+      { name: "Bajaj Allianz (Bajaj General)", sector: "private" },
+      { name: "SBI General", sector: "private" },
+      { name: "Go Digit", sector: "private" },
+      { name: "ACKO", sector: "private" },
+      { name: "Cholamandalam MS", sector: "private" },
+      { name: "Reliance General (IndusInd General)", sector: "private" },
+      { name: "Royal Sundaram", sector: "private" },
+      { name: "IFFCO-Tokio", sector: "private" },
+      { name: "Zurich Kotak General", sector: "private" },
+      { name: "Liberty General", sector: "private" },
+      { name: "The New India Assurance", sector: "psu" },
+      { name: "United India Insurance", sector: "psu" },
+      { name: "National Insurance", sector: "psu" },
+      { name: "The Oriental Insurance", sector: "psu" }
+    ];
+
+    let portalConfig = structuredClone(DEFAULT_CONFIG);
+    let pendingSubmissionMeta = null;
+    let lastModalAmount = 15000;
+
+    const insurerSelect = document.getElementById("insurer");
+    const insurerGrid = document.getElementById("insurerGrid");
+    const searchInput = document.getElementById("searchInsurer");
+    const sectorFilter = document.getElementById("filterSector");
+    const idvInput = document.getElementById("idv");
+    const rtoSelect = document.getElementById("rto");
+    const ncbSelect = document.getElementById("ncb");
+    const quoteDisplay = document.getElementById("quoteDisplay");
+    const rawBreakdown = document.getElementById("rawBreakdown");
+    const slabStatus = document.getElementById("slabStatus");
+    const form = document.getElementById("insuranceForm");
+    const summaryBox = document.getElementById("summaryBox");
+
+    function getEffectiveUpiId() {
+      const configured = (portalConfig.payment?.upiId || "").trim();
+      return configured || FALLBACK_UPI_ID;
+    }
+
+    function getEffectivePayeeName() {
+      return (portalConfig.payment?.payeeName || "SurakshaSetu Motor Desk").trim();
+    }
+
+    function setTheme(theme) {
+      const valid = ["maroon", "saffron", "dark"].includes(theme) ? theme : "maroon";
+      document.body.setAttribute("data-theme", valid);
+      document.querySelectorAll("[data-theme-btn]").forEach(b => {
+        b.classList.toggle("active", b.dataset.themeBtn === valid);
+      });
+    }
+
+    document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+      btn.addEventListener("click", () => setTheme(btn.dataset.themeBtn));
+    });
+
+    function getInsurerFactor(name) {
+      return Number(portalConfig.insurerFactors?.[name]) || 1.0;
+    }
+
+    function calculatePremium() {
+      const minSlab = Number(portalConfig.slab?.min) || 10000;
+      const maxSlab = Math.max(minSlab, Number(portalConfig.slab?.max) || 20000);
+      const fee = Math.max(0, Number(portalConfig.payment?.convenienceFee) || 0);
+
+      const selectedCar = document.querySelector('input[name="car"]:checked');
+      const baseOd = Number(selectedCar.dataset.base);
+      const defaultIdv = Number(selectedCar.dataset.idv);
+      const tp = Number(selectedCar.dataset.tp);
+      const idv = Number(idvInput.value) || defaultIdv;
+      const rtoFactor = Number(rtoSelect.value);
+      const ncbDiscount = Number(ncbSelect.value);
+      const insurerFactor = getInsurerFactor(insurerSelect.value);
+
+      const idvDelta = (idv - defaultIdv) * 0.003;
+      const odAfterRto = Math.max(3000, (baseOd + idvDelta) * rtoFactor * insurerFactor);
+      const odAfterNcb = odAfterRto * (1 - ncbDiscount);
+
+      let addonsTotal = 0;
+      document.querySelectorAll(".addon:checked").forEach(cb => addonsTotal += Number(cb.value));
+
+      const rawTotal = Math.round(odAfterNcb + tp + addonsTotal + fee);
+      const clampedTotal = Math.min(maxSlab, Math.max(minSlab, rawTotal));
+
+      quoteDisplay.textContent = `₹${clampedTotal.toLocaleString("en-IN")}`;
+      const feeNote = fee > 0 ? ` | Fee +₹${fee.toLocaleString("en-IN")}` : "";
+      rawBreakdown.textContent = `${insurerSelect.value || "Any Insurer"} | Raw: ₹${rawTotal.toLocaleString("en-IN")}${feeNote} | RTO ×${rtoFactor.toFixed(2)} | NCB -${Math.round(ncbDiscount * 100)}%`;
+
+      if (rawTotal < minSlab) {
+        slabStatus.textContent = `Clamped to Min ₹${minSlab.toLocaleString("en-IN")}`;
+        slabStatus.className = "slab-tag clamped";
+      } else if (rawTotal > maxSlab) {
+        slabStatus.textContent = `Clamped to Max ₹${maxSlab.toLocaleString("en-IN")}`;
+        slabStatus.className = "slab-tag clamped";
+      } else {
+        slabStatus.textContent = `Slab: ₹${minSlab.toLocaleString("en-IN")} – ₹${maxSlab.toLocaleString("en-IN")}`;
+        slabStatus.className = "slab-tag";
+      }
+
+      return { clampedTotal, rawTotal };
+    }
+
+    function renderPaymentSection() {
+      const pay = portalConfig.payment || DEFAULT_CONFIG.payment;
+      const box = document.getElementById("paymentBox");
+      if (!box) return;
+      if (pay.enabled === false) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      document.getElementById("payHeading").textContent = pay.heading || "UPI Payment & QR Code";
+      document.getElementById("payInstructions").textContent = pay.instructions || DEFAULT_CONFIG.payment.instructions;
+      document.getElementById("inlineUpiText").textContent = getEffectiveUpiId();
+      document.getElementById("displayUpiId").textContent = getEffectiveUpiId();
+
+      const methods = pay.methods || DEFAULT_CONFIG.payment.methods;
+      const wrap = document.getElementById("payMethods");
+      wrap.innerHTML = "";
+      const options = [
+        ["upi", "UPI"],
+        ["netbanking", "NetBanking"],
+        ["card", "Debit / Credit Card"]
+      ];
+      let checkedSet = false;
+      options.forEach(([key, label]) => {
+        if (!methods[key]) return;
+        const lbl = document.createElement("label");
+        lbl.className = "check-item";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "payMethod";
+        radio.value = key;
+        if (!checkedSet) { radio.checked = true; checkedSet = true; }
+        const span = document.createElement("span");
+        span.textContent = label;
+        lbl.append(radio, span);
+        wrap.appendChild(lbl);
+      });
+    }
+
+    // Transplanted qrcodejs flow: generates JPG QR with amount and updates both inline & modal <img>
+    function generateAndPrepareAmountQr(amountRupees, fileName, autoDownload = false) {
+      const upiId = getEffectiveUpiId();
+      const payee = getEffectivePayeeName();
+      const amt = Math.round(Number(amountRupees) || 15000);
+      const upiQrPayload = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payee)}&am=${encodeURIComponent(amt)}&cu=INR`;
+
+      const inlineImg = document.getElementById("inlineQrImg");
+      const modalImg = document.getElementById("merchantQrImg");
+
+      if (typeof QRCode !== "function") {
+        document.getElementById("inlineQrStatus").textContent = `qrcode.min.js load nahi hua; UPI ID (${upiId}) use karein.`;
+        document.getElementById("modalUpiStatus").textContent = `qrcode.min.js load nahi hua; UPI ID (${upiId}) use karein.`;
+        return;
+      }
+
+      const tempHolder = document.createElement("div");
+      tempHolder.style.display = "none";
+      document.body.appendChild(tempHolder);
+
+      new QRCode(tempHolder, {
+        text: upiQrPayload,
+        width: 300,
+        height: 300,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      setTimeout(() => {
+        const qrCanvas = tempHolder.querySelector("canvas");
+        const qrImg = tempHolder.querySelector("img");
+
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = 340;
+        exportCanvas.height = 340;
+        const ctx = exportCanvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+        if (qrCanvas) {
+          ctx.drawImage(qrCanvas, 20, 20, 300, 300);
+        } else if (qrImg) {
+          ctx.drawImage(qrImg, 20, 20, 300, 300);
+        }
+
+        const jpgDataUrl = exportCanvas.toDataURL("image/jpeg", 0.92);
+        window.__preparedQrDataUrl = jpgDataUrl;
+        window.__preparedQrFileName = fileName;
+
+        inlineImg.src = jpgDataUrl;
+        modalImg.src = jpgDataUrl;
+
+        const msg = `QR ready (${upiId} — ₹${amt.toLocaleString("en-IN")})`;
+        document.getElementById("inlineQrStatus").textContent = msg;
+        document.getElementById("modalUpiStatus").textContent = msg;
+
+        if (autoDownload) {
+          const link = document.createElement("a");
+          link.href = jpgDataUrl;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
+
+        document.body.removeChild(tempHolder);
+      }, 80);
+    }
+
+    function downloadPreparedQrAgain() {
+      if (!window.__preparedQrDataUrl) return;
+      const link = document.createElement("a");
+      link.href = window.__preparedQrDataUrl;
+      link.download = window.__preparedQrFileName || `SurakshaSetu-QR-${lastModalAmount}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function syncInlineQr() {
+      const { clampedTotal } = calculatePremium();
+      lastModalAmount = Math.round(clampedTotal);
+      const upiId = getEffectiveUpiId();
+      const payee = getEffectivePayeeName();
+      document.getElementById("inlineUpiText").textContent = upiId;
+      document.getElementById("inlineAmtText").textContent = `₹${lastModalAmount.toLocaleString("en-IN")}`;
+      document.getElementById("openUpiAppLink").href =
+        `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payee)}&cu=INR`;
+      generateAndPrepareAmountQr(lastModalAmount, `SurakshaSetu-QR-${lastModalAmount}.jpg`, false);
+    }
+
+    function openQrPaymentModal(amount, meta = null, autoDownload = true) {
+      lastModalAmount = Math.round(Number(amount) || 15000);
+      pendingSubmissionMeta = meta;
+
+      const upiId = getEffectiveUpiId();
+      const payee = getEffectivePayeeName();
+
+      document.getElementById("displayUpiId").textContent = upiId;
+      document.getElementById("modalPayAmt").textContent = `₹${lastModalAmount.toLocaleString("en-IN")}`;
+      document.getElementById("openUpiAppLink").href =
+        `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payee)}&cu=INR`;
+
+      if (meta) {
+        document.getElementById("payerNameInput").value = meta.name || "";
+        document.getElementById("payerAddressInput").value = meta.address || "";
+      }
+      document.getElementById("utrRefInput").value = "";
+
+      document.getElementById("qrPaymentModal").classList.add("open");
+      generateAndPrepareAmountQr(lastModalAmount, `SurakshaSetu-QR-${lastModalAmount}.jpg`, autoDownload);
+    }
+
+    function closeQrPaymentModal() {
+      document.getElementById("qrPaymentModal").classList.remove("open");
+    }
+
+    async function copyUpi(statusElId) {
+      const upiId = getEffectiveUpiId();
+      try {
+        await navigator.clipboard.writeText(upiId);
+        document.getElementById(statusElId).textContent = `UPI ID copied: ${upiId}`;
+      } catch {
+        document.getElementById(statusElId).textContent = `UPI ID: ${upiId}`;
+      }
+    }
+
+    document.getElementById("copyInlineUpiBtn").addEventListener("click", () => copyUpi("inlineQrStatus"));
+    document.getElementById("copyUpiModalBtn").addEventListener("click", () => copyUpi("modalUpiStatus"));
+    document.getElementById("downloadInlineQrBtn").addEventListener("click", downloadPreparedQrAgain);
+    document.getElementById("downloadQrModalBtn").addEventListener("click", downloadPreparedQrAgain);
+    document.getElementById("closeQrModalBtn").addEventListener("click", closeQrPaymentModal);
+
+    document.getElementById("openPayModalBtn").addEventListener("click", () => {
+      const { clampedTotal } = calculatePremium();
+      openQrPaymentModal(clampedTotal, null, false);
+    });
+
+    function renderInsurerGrid() {
+      const q = searchInput.value.trim().toLowerCase();
+      const sector = sectorFilter.value;
+      const selectedName = insurerSelect.value;
+
+      const filtered = INSURERS.filter(item => {
+        const matchesSector = sector === "all" || item.sector === sector;
+        const matchesQuery = item.name.toLowerCase().includes(q);
+        return matchesSector && matchesQuery;
+      });
+
+      insurerGrid.innerHTML = filtered.map(item => {
+        const prev = insurerSelect.value;
+        insurerSelect.value = item.name;
+        const { clampedTotal } = calculatePremium();
+        insurerSelect.value = prev;
+
+        const activeClass = selectedName === item.name ? "active" : "";
+        const badgeText = item.sector === "private" ? "Private" : "PSU / Govt";
+        const badgeClass = item.sector === "private" ? "type-private" : "type-psu";
+
+        return `
+          <div class="insurer-card ${activeClass}">
+            <div>
+              <span class="type-tag ${badgeClass}">${badgeText}</span>
+              <h3 style="margin-top:0.4rem;font-size:1rem;">${item.name}</h3>
+            </div>
+            <div>
+              <div class="insurer-price">₹${clampedTotal.toLocaleString("en-IN")}</div>
+              <button type="button" class="select-btn" data-name="${item.name}">Select This Insurer</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".select-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          insurerSelect.value = btn.dataset.name;
+          renderInsurerGrid();
+          syncInlineQr();
+          document.getElementById("apply").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }
+
+    document.querySelectorAll('input[name="car"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        idvInput.value = radio.dataset.idv;
+        renderInsurerGrid();
+        syncInlineQr();
+      });
+    });
+
+    [insurerSelect, idvInput, rtoSelect, ncbSelect, ...document.querySelectorAll(".addon")].forEach(el => {
+      el.addEventListener("change", () => { renderInsurerGrid(); syncInlineQr(); });
+      el.addEventListener("input", () => { renderInsurerGrid(); syncInlineQr(); });
+    });
+
+    searchInput.addEventListener("input", renderInsurerGrid);
+    sectorFilter.addEventListener("change", renderInsurerGrid);
+
+    async function sendSubmissionToDesk(payload) {
+      const endpoint = (portalConfig.submissionsWebhookUrl || "").trim();
+      if (!endpoint) return false;
+      try {
+        await fetch(endpoint, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const { clampedTotal, rawTotal } = calculatePremium();
+      const car = document.querySelector('input[name="car"]:checked').value;
+      const insurer = insurerSelect.value;
+      const name = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const altPhone = document.getElementById("altPhone").value.trim() || "N/A";
+      const pan = document.getElementById("pan").value.trim().toUpperCase();
+      const address = document.getElementById("address").value.trim();
+      const rtoCode = rtoSelect.options[rtoSelect.selectedIndex]?.dataset?.code || "DL";
+      const p1 = document.getElementById("photo1").files[0]?.name || "";
+      const p2 = document.getElementById("photo2").files[0]?.name || "";
+
+      openQrPaymentModal(clampedTotal, {
+        name,
+        address,
+        insurer,
+        car,
+        phone,
+        altPhone,
+        pan,
+        rto: rtoCode,
+        rawTotal,
+        photos: `${p1}, ${p2}`
+      }, true);
+    });
+
+    document.getElementById("submitUtrBtn").addEventListener("click", async () => {
+      const utr = document.getElementById("utrRefInput").value.trim();
+      if (utr.length < 6) {
+        document.getElementById("modalUpiStatus").textContent = "Pehle valid UPI Ref / UTR number daalein.";
+        return;
+      }
+
+      const payerName = document.getElementById("payerNameInput").value.trim() || pendingSubmissionMeta?.name || "-";
+      const payerAddress = document.getElementById("payerAddressInput").value.trim() || pendingSubmissionMeta?.address || "-";
+      const meta = pendingSubmissionMeta || {};
+
+      const entry = {
+        submittedAt: new Date().toISOString(),
+        name: payerName,
+        address: payerAddress,
+        insurer: meta.insurer || insurerSelect.value || "-",
+        car: meta.car || document.querySelector('input[name="car"]:checked').value,
+        quote: `₹${lastModalAmount.toLocaleString("en-IN")}`,
+        phone: meta.phone || document.getElementById("phone").value.trim() || "-",
+        rto: meta.rto || rtoSelect.options[rtoSelect.selectedIndex]?.dataset?.code || "DL",
+        utr,
+        status: "Recorded"
+      };
+
+      try {
+        const existing = JSON.parse(localStorage.getItem(REQ_KEY) || "[]");
+        existing.unshift(entry);
+        localStorage.setItem(REQ_KEY, JSON.stringify(existing.slice(0, 200)));
+      } catch {}
+
+      await sendSubmissionToDesk(entry);
+
+      closeQrPaymentModal();
+      summaryBox.style.display = "block";
+      summaryBox.innerHTML = `
+        <strong>UTR Recorded (No Approval Required)</strong><br />
+        UTR / Ref: <strong>${utr}</strong> | Amount: <strong>₹${lastModalAmount.toLocaleString("en-IN")}</strong><br />
+        Insurer: <strong>${entry.insurer}</strong> | Car: <strong>${entry.car}</strong> | RTO: <strong>${entry.rto}</strong><br />
+        Applicant: ${entry.name} | Mobile: ${entry.phone}
+      `;
+    });
+
+    function syncWhatsAppLink() {
+      const num = String(portalConfig.whatsappNumber || "917300384484").replace(/\D/g, "");
+      const wa = document.getElementById("waFloatLink");
+      if (wa && num) {
+        wa.href = `https://wa.me/${num}?text=${encodeURIComponent("Namaste SurakshaSetu Motor Desk, mujhe car insurance ki jankari chahiye.")}`;
+      }
+    }
+
+    async function initPortal() {
+      try {
+        const res = await fetch("./config.json", { cache: "no-store" });
+        if (res.ok) {
+          const loaded = await res.json();
+          portalConfig = {
+            ...DEFAULT_CONFIG,
+            ...loaded,
+            slab: { ...DEFAULT_CONFIG.slab, ...(loaded.slab || {}) },
+            insurerFactors: { ...DEFAULT_CONFIG.insurerFactors, ...(loaded.insurerFactors || {}) },
+            payment: {
+              ...DEFAULT_CONFIG.payment,
+              ...(loaded.payment || {}),
+              methods: { ...DEFAULT_CONFIG.payment.methods, ...(loaded.payment?.methods || {}) }
+            }
+          };
+        }
+      } catch {}
+
+      document.getElementById("brandTitle").textContent = portalConfig.portalName || DEFAULT_CONFIG.portalName;
+      setTheme(portalConfig.defaultTheme);
+      syncWhatsAppLink();
+
+      const targetRtoCode = portalConfig.defaultRtoZone || "DL";
+      const opt = Array.from(rtoSelect.options).find(o => o.dataset.code === targetRtoCode);
+      if (opt) rtoSelect.value = opt.value;
+
+      if (typeof portalConfig.defaultNcb === "number") {
+        const matchNcb = Array.from(ncbSelect.options).find(o => Number(o.value) === Number(portalConfig.defaultNcb));
+        if (matchNcb) ncbSelect.value = matchNcb.value;
+      }
+
+      renderPaymentSection();
+      renderInsurerGrid();
+      syncInlineQr();
+    }
+
+    initPortal();
+  </script>
+</body>
+</html>
