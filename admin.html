@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Operations Console</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --soft: #202533;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #d49b27;
+      --border: #2e3548;
+      --ok: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 1.5rem; }
+    .wrap { max-width: 1160px; margin: 0 auto; display: grid; gap: 1.25rem; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+    h1 { font-size: 1.35rem; }
+    h2 { font-size: 1.05rem; color: var(--accent); margin-bottom: 0.75rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.8rem; }
+    .kpi { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem; }
+    .kpi .val { font-size: 1.35rem; font-weight: 800; color: var(--accent); margin-top: 0.2rem; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 0.3rem; }
+    input, select, textarea { width: 100%; padding: 0.62rem 0.75rem; border-radius: 8px; border: 1px solid var(--border); background: var(--soft); color: var(--text); }
+    .checks { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .checks label { display: flex; align-items: center; gap: 0.45rem; color: var(--text); cursor: pointer; }
+    .checks input { width: auto; }
+    .row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.85rem; align-items: center; }
+    button { padding: 0.62rem 0.95rem; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #141006; font-weight: 700; cursor: pointer; }
+    button.sec { background: transparent; color: var(--text); border-color: var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.58rem; border-bottom: 1px solid var(--border); }
+    .status { font-size: 0.86rem; color: var(--ok); min-height: 1.2em; margin-top: 0.5rem; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 0.35rem; }
+    .hidden { display: none; }
+    .factor-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.65rem; max-height: 300px; overflow: auto; padding-right: 0.25rem; }
+    .factor-item { background: var(--soft); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .factor-item input { width: 88px; padding: 0.4rem 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" id="lockCard">
+      <h2>Owner Console Access</h2>
+      <p class="hint">Site settings, pricing factors, payment config aur requests ka owner control.</p>
+      <div class="grid" style="margin-top:0.75rem;max-width:340px;">
+        <div>
+          <label for="pinInput">Passcode (Demo: 2026)</label>
+          <input id="pinInput" type="password" placeholder="Passcode enter karein" />
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" id="unlockBtn">Unlock Console</button>
+      </div>
+      <div class="hint" id="lockMsg"></div>
+    </section>
+
+    <div id="consoleBody" class="hidden" style="display:none;gap:1.25rem;">
+      <div class="top">
+        <div>
+          <h1>Portal Operations Console</h1>
+          <div class="hint" id="lastSyncText">Config status: Ready</div>
+        </div>
+        <div class="row" style="margin:0;">
+          <button type="button" class="sec" id="loadConfigBtn">Load ./config.json</button>
+          <label class="sec" style="padding:0.62rem 0.95rem;border-radius:8px;cursor:pointer;margin:0;">
+            Import JSON
+            <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+          </label>
+          <button type="button" id="downloadBtn">Download config.json</button>
+        </div>
+      </div>
+
+      <section class="kpis">
+        <div class="kpi"><div class="hint" style="margin:0;">Slab Range</div><div class="val" id="kpiSlab">₹10k–₹20k</div></div>
+        <div class="kpi"><div class="hint" style="margin:0;">Active UPI</div><div class="val" id="kpiUpi" style="font-size:1rem;">7300384484@ybl</div></div>
+        <div class="kpi"><div class="hint" style="margin:0;">Total Requests</div><div class="val" id="kpiReqCount">0</div></div>
+        <div class="kpi"><div class="hint" style="margin:0;">Pending Review</div><div class="val" id="kpiPending" style="color:var(--warn);">0</div></div>
+      </section>
+
+      <section class="card">
+        <h2>1. Slab, Theme, RTO &amp; Contact Settings</h2>
+        <div class="grid">
+          <div>
+            <label for="portalName">Portal Name</label>
+            <input id="portalName" type="text" value="SurakshaSetu Motor Desk" />
+          </div>
+          <div>
+            <label for="defaultTheme">Default Theme</label>
+            <select id="defaultTheme">
+              <option value="maroon">maroon</option>
+              <option value="saffron">saffron</option>
+              <option value="dark">dark</option>
+            </select>
+          </div>
+          <div>
+            <label for="minSlab">Min Slab (INR)</label>
+            <input id="minSlab" type="number" step="500" value="10000" />
+          </div>
+          <div>
+            <label for="maxSlab">Max Slab (INR)</label>
+            <input id="maxSlab" type="number" step="500" value="20000" />
+          </div>
+          <div>
+            <label for="defaultRto">Default RTO Zone</label>
+            <select id="defaultRto">
+              <option value="DL" selected>DL</option>
+              <option value="MH">MH</option>
+              <option value="RJ">RJ</option>
+              <option value="KA">KA</option>
+              <option value="TN">TN</option>
+              <option value="GJ">GJ</option>
+              <option value="UP">UP</option>
+              <option value="HR">HR</option>
+              <option value="TS">TS</option>
+              <option value="AP">AP</option>
+              <option value="WB">WB</option>
+              <option value="PB">PB</option>
+              <option value="MP">MP</option>
+              <option value="KL">KL</option>
+              <option value="BR">BR</option>
+              <option value="CG">CG</option>
+              <option value="OD">OD</option>
+              <option value="JH">JH</option>
+              <option value="AS">AS</option>
+              <option value="UK">UK</option>
+              <option value="HP">HP</option>
+              <option value="GA">GA</option>
+              <option value="CH">CH</option>
+              <option value="JK">JK</option>
+              <option value="LA">LA</option>
+              <option value="PY">PY</option>
+              <option value="NE">NE</option>
+              <option value="OTHER">OTHER</option>
+            </select>
+          </div>
+          <div>
+            <label for="defaultNcb">Default NCB</label>
+            <select id="defaultNcb">
+              <option value="0">0%</option>
+              <option value="0.2">20%</option>
+              <option value="0.25" selected>25%</option>
+              <option value="0.35">35%</option>
+              <option value="0.5">50%</option>
+            </select>
+          </div>
+          <div>
+            <label for="waNumber">WhatsApp Number (with country code)</label>
+            <input id="waNumber" type="text" value="917300384484" />
+          </div>
+          <div>
+            <label for="webhookUrl">Submissions Webhook URL (POST)</label>
+            <input id="webhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Payment Section Settings</h2>
+        <div class="grid">
+          <div>
+            <label for="payEnabled">Payment Section Status</label>
+            <select id="payEnabled">
+              <option value="true" selected>Enabled</option>
+              <option value="false">Hidden</option>
+            </select>
+          </div>
+          <div>
+            <label for="payHeading">Section Heading</label>
+            <input id="payHeading" type="text" value="UPI Payment & QR Code" />
+          </div>
+          <div>
+            <label for="payUpiId">UPI ID</label>
+            <input id="payUpiId" type="text" value="7300384484@ybl" />
+          </div>
+          <div>
+            <label for="payPayee">Payee Name</label>
+            <input id="payPayee" type="text" value="SurakshaSetu Motor Desk" />
+          </div>
+          <div>
+            <label for="payFee">Convenience Fee (INR)</label>
+            <input id="payFee" type="number" min="0" step="10" value="0" />
+          </div>
+        </div>
+
+        <div class="checks">
+          <label><input type="checkbox" id="mUpi" checked /> UPI</label>
+          <label><input type="checkbox" id="mNet" checked /> NetBanking</label>
+          <label><input type="checkbox" id="mCard" /> Card</label>
+        </div>
+
+        <div style="margin-top:0.75rem;">
+          <label for="payInstructions">Customer Instructions</label>
+          <textarea id="payInstructions" rows="2">Pay Now par click karte hi QR PNG download hoga; mobile par UPI app bhi open hoga.</textarea>
+        </div>
+
+        <div class="row">
+          <button type="button" id="saveLiveBtn">Save &amp; Sync Browser</button>
+          <button type="button" class="sec" id="copyJsonBtn">Copy JSON</button>
+          <button type="button" class="sec" id="resetDefaultBtn">Reset Defaults</button>
+        </div>
+        <div class="status" id="statusMsg"></div>
+      </section>
+
+      <section class="card">
+        <h2>3. Insurer Pricing Multipliers (17 Companies)</h2>
+        <div id="factorList" class="factor-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>4. config.json Preview</h2>
+        <textarea id="jsonPreview" rows="11" spellcheck="false"></textarea>
+      </section>
+
+      <section class="card">
+        <h2>5. Submissions Queue (Owner Review)</h2>
+        <div class="grid" style="margin-bottom:0.75rem;">
+          <div>
+            <label for="liveFeedUrl">Live Submissions Feed URL (GET)</label>
+            <input id="liveFeedUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:0.5rem;">
+            <button type="button" id="syncFeedBtn">Sync Live Submissions</button>
+            <button type="button" class="sec" id="toggleAutoPollBtn">Auto-Refresh: OFF</button>
+          </div>
+        </div>
+        <div class="grid" style="margin-bottom:0.75rem;">
+          <div>
+            <label for="reqSearch">Search Applicant / Insurer</label>
+            <input id="reqSearch" type="text" placeholder="Naam ya company search karein..." />
+          </div>
+          <div>
+            <label for="reqStatusFilter">Status Filter</label>
+            <select id="reqStatusFilter">
+              <option value="all">All</option>
+              <option value="Pending">Pending</option>
+              <option value="Verified">Verified</option>
+              <option value="Issued">Issued</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Applicant</th>
+                <th>Insurer</th>
+                <th>Car</th>
+                <th>Quote</th>
+                <th>Phone</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="requestsBody"></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <button type="button" class="sec" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="sec" id="clearReqBtn">Clear Demo Log</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const PIN = "2026";
+    const DRAFT_KEY = "surakshasetu_config_draft_v2";
+    const LIVE_KEY = "surakshasetu_live_config_v1";
+    const REQ_KEY = "surakshasetu_demo_requests_v1";
+    const FEED_URL_KEY = "surakshasetu_live_feed_url_v1";
+
+    const DEFAULT_FACTORS = {
+      "ICICI Lombard": 1.03,
+      "HDFC ERGO": 1.04,
+      "TATA AIG": 1.02,
+      "Bajaj Allianz (Bajaj General)": 1.00,
+      "SBI General": 0.99,
+      "Go Digit": 0.98,
+      "ACKO": 0.96,
+      "Cholamandalam MS": 0.99,
+      "Reliance General (IndusInd General)": 0.98,
+      "Royal Sundaram": 1.01,
+      "IFFCO-Tokio": 1.00,
+      "Zurich Kotak General": 1.02,
+      "Liberty General": 0.99,
+      "The New India Assurance": 0.97,
+      "United India Insurance": 0.96,
+      "National Insurance": 0.96,
+      "The Oriental Insurance": 0.97
+    };
+
+    const fields = {
+      portalName: document.getElementById("portalName"),
+      defaultTheme: document.getElementById("defaultTheme"),
+      minSlab: document.getElementById("minSlab"),
+      maxSlab: document.getElementById("maxSlab"),
+      defaultRto: document.getElementById("defaultRto"),
+      defaultNcb: document.getElementById("defaultNcb"),
+      waNumber: document.getElementById("waNumber"),
+      webhookUrl: document.getElementById("webhookUrl"),
+      payEnabled: document.getElementById("payEnabled"),
+      payHeading: document.getElementById("payHeading"),
+      payUpiId: document.getElementById("payUpiId"),
+      payPayee: document.getElementById("payPayee"),
+      payFee: document.getElementById("payFee"),
+      mUpi: document.getElementById("mUpi"),
+      mNet: document.getElementById("mNet"),
+      mCard: document.getElementById("mCard"),
+      payInstructions: document.getElementById("payInstructions")
+    };
+
+    const factorList = document.getElementById("factorList");
+    const jsonPreview = document.getElementById("jsonPreview");
+    const statusMsg = document.getElementById("statusMsg");
+    const requestsBody = document.getElementById("requestsBody");
+    let pollTimer = null;
+
+    function renderFactorInputs(factors = DEFAULT_FACTORS) {
+      factorList.innerHTML = "";
+      Object.entries(DEFAULT_FACTORS).forEach(([name, defVal]) => {
+        const div = document.createElement("div");
+        div.className = "factor-item";
+        const span = document.createElement("span");
+        span.textContent = name;
+        span.style.fontSize = "0.86rem";
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.step = "0.01";
+        inp.min = "0.7";
+        inp.max = "1.5";
+        inp.value = String(factors[name] ?? defVal);
+        inp.dataset.insurer = name;
+        inp.addEventListener("input", syncPreview);
+        div.append(span, inp);
+        factorList.appendChild(div);
+      });
+    }
+
+    function readFactors() {
+      const out = {};
+      factorList.querySelectorAll("input[data-insurer]").forEach((inp) => {
+        out[inp.dataset.insurer] = Number(inp.value) || 1.0;
+      });
+      return out;
+    }
+
+    function buildConfig() {
+      const minVal = Number(fields.minSlab.value) || 10000;
+      const maxVal = Math.max(minVal, Number(fields.maxSlab.value) || 20000);
+      return {
+        portalName: fields.portalName.value.trim() || "SurakshaSetu Motor Desk",
+        defaultTheme: fields.defaultTheme.value,
+        slab: { min: minVal, max: maxVal, currency: "INR" },
+        defaultRtoZone: fields.defaultRto.value,
+        defaultNcb: Number(fields.defaultNcb.value),
+        whatsappNumber: (fields.waNumber.value || "917300384484").replace(/\D/g, "") || "917300384484",
+        submissionsWebhookUrl: fields.webhookUrl.value.trim(),
+        insurersCount: { private: 13, psu: 4 },
+        insurerFactors: readFactors(),
+        payment: {
+          enabled: fields.payEnabled.value === "true",
+          heading: fields.payHeading.value.trim() || "UPI Payment & QR Code",
+          upiId: fields.payUpiId.value.trim() || "7300384484@ybl",
+          payeeName: fields.payPayee.value.trim() || "SurakshaSetu Motor Desk",
+          convenienceFee: Math.max(0, Number(fields.payFee.value) || 0),
+          methods: {
+            upi: fields.mUpi.checked,
+            netbanking: fields.mNet.checked,
+            card: fields.mCard.checked
+          },
+          instructions: fields.payInstructions.value.trim()
+        }
+      };
+    }
+
+    function updateKpis(cfg) {
+      document.getElementById("kpiSlab").textContent = `₹${Math.round(cfg.slab.min / 1000)}k–₹${Math.round(cfg.slab.max / 1000)}k`;
+      document.getElementById("kpiUpi").textContent = cfg.payment.upiId || "7300384484@ybl";
+    }
+
+    function syncPreview() {
+      const cfg = buildConfig();
+      jsonPreview.value = JSON.stringify(cfg, null, 2);
+      updateKpis(cfg);
+    }
+
+    function applyConfig(cfg) {
+      if (!cfg) return;
+      fields.portalName.value = cfg.portalName ?? "SurakshaSetu Motor Desk";
+      fields.defaultTheme.value = cfg.defaultTheme ?? "maroon";
+      fields.minSlab.value = cfg.slab?.min ?? 10000;
+      fields.maxSlab.value = cfg.slab?.max ?? 20000;
+      fields.defaultRto.value = cfg.defaultRtoZone ?? "DL";
+      fields.defaultNcb.value = String(cfg.defaultNcb ?? 0.25);
+      fields.waNumber.value = cfg.whatsappNumber ?? "917300384484";
+      fields.webhookUrl.value = cfg.submissionsWebhookUrl ?? "";
+      if (cfg.submissionsWebhookUrl && !document.getElementById("liveFeedUrl").value) {
+        document.getElementById("liveFeedUrl").value = cfg.submissionsWebhookUrl;
+      }
+
+      const pay = cfg.payment || {};
+      fields.payEnabled.value = String(pay.enabled !== false);
+      fields.payHeading.value = pay.heading ?? "UPI Payment & QR Code";
+      fields.payUpiId.value = pay.upiId ?? "7300384484@ybl";
+      fields.payPayee.value = pay.payeeName ?? "SurakshaSetu Motor Desk";
+      fields.payFee.value = String(pay.convenienceFee ?? 0);
+      fields.mUpi.checked = pay.methods?.upi !== false;
+      fields.mNet.checked = pay.methods?.netbanking !== false;
+      fields.mCard.checked = Boolean(pay.methods?.card);
+      fields.payInstructions.value = pay.instructions ?? "";
+
+      renderFactorInputs(cfg.insurerFactors || DEFAULT_FACTORS);
+      syncPreview();
+    }
+
+    function getRequests() {
+      try { return JSON.parse(localStorage.getItem(REQ_KEY) || "[]"); } catch { return []; }
+    }
+
+    function saveRequests(rows) {
+      localStorage.setItem(REQ_KEY, JSON.stringify(rows));
+    }
+
+    function renderRequests() {
+      const q = document.getElementById("reqSearch").value.trim().toLowerCase();
+      const st = document.getElementById("reqStatusFilter").value;
+      const all = getRequests();
+
+      document.getElementById("kpiReqCount").textContent = String(all.length);
+      document.getElementById("kpiPending").textContent = String(all.filter(r => (r.status || "Pending") === "Pending").length);
+
+      const filtered = all.filter(r => {
+        const matchSt = st === "all" || (r.status || "Pending") === st;
+        const matchQ = !q || `${r.name} ${r.insurer} ${r.car}`.toLowerCase().includes(q);
+        return matchSt && matchQ;
+      });
+
+      requestsBody.innerHTML = "";
+      if (!filtered.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.textContent = "Koi record nahi mila.";
+        tr.appendChild(td);
+        requestsBody.appendChild(tr);
+        return;
+      }
+
+      filtered.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        [r.name, r.insurer, r.car, r.quote, r.phone].forEach((val) => {
+          const td = document.createElement("td");
+          td.textContent = val || "-";
+          tr.appendChild(td);
+        });
+        const tdSt = document.createElement("td");
+        const sel = document.createElement("select");
+        ["Pending", "Verified", "Issued", "Rejected"].forEach(optVal => {
+          const opt = document.createElement("option");
+          opt.value = optVal;
+          opt.textContent = optVal;
+          if ((r.status || "Pending") === optVal) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", () => {
+          const updated = getRequests();
+          const realIndex = updated.findIndex(item => item.phone === r.phone && item.name === r.name && item.quote === r.quote);
+          const targetIdx = realIndex >= 0 ? realIndex : idx;
+          if (updated[targetIdx]) {
+            updated[targetIdx].status = sel.value;
+            saveRequests(updated);
+            renderRequests();
+          }
+        });
+        tdSt.appendChild(sel);
+        tr.appendChild(tdSt);
+        requestsBody.appendChild(tr);
+      });
+    }
+
+    async function fetchLiveSubmissions() {
+      const url = (document.getElementById("liveFeedUrl").value || "").trim();
+      if (!url) {
+        statusMsg.textContent = "Pehle Live Submissions Feed URL daalein.";
+        return;
+      }
+      localStorage.setItem(FEED_URL_KEY, url);
+
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("Feed error");
+        const data = await res.json();
+        const remoteRows = Array.isArray(data) ? data : (data.rows || []);
+
+        const current = getRequests();
+        const seen = new Set(current.map(r => `${r.phone}|${r.name}|${r.car}|${r.quote}`));
+        const merged = [...current];
+
+        remoteRows.forEach(r => {
+          const key = `${r.phone || ""}|${r.name || ""}|${r.car || ""}|${r.quote || ""}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            merged.unshift({
+              name: r.name || "-",
+              insurer: r.insurer || "-",
+              car: r.car || "-",
+              quote: r.quote || "-",
+              phone: r.phone || "-",
+              status: r.status || "Pending"
+            });
+          }
+        });
+
+        saveRequests(merged.slice(0, 500));
+        renderRequests();
+        statusMsg.textContent = `Live feed synced (${remoteRows.length} records).`;
+      } catch {
+        statusMsg.textContent = "Live feed load nahi hua (CORS / Apps Script deployment check karein).";
+      }
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      if (document.getElementById("pinInput").value === PIN) {
+        document.getElementById("lockCard").classList.add("hidden");
+        const body = document.getElementById("consoleBody");
+        body.classList.remove("hidden");
+        body.style.display = "grid";
+        renderRequests();
+      } else {
+        document.getElementById("lockMsg").textContent = "Galat passcode.";
+      }
+    });
+
+    Object.values(fields).forEach((el) => {
+      el.addEventListener("input", syncPreview);
+      el.addEventListener("change", syncPreview);
+    });
+
+    document.getElementById("saveLiveBtn").addEventListener("click", () => {
+      const cfg = buildConfig();
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(cfg));
+      localStorage.setItem(LIVE_KEY, JSON.stringify(cfg));
+      document.getElementById("lastSyncText").textContent = `Last synced: ${new Date().toLocaleTimeString("en-IN")}`;
+      statusMsg.textContent = "Browser draft aur live config save ho gaya.";
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([jsonPreview.value], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "config.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      statusMsg.textContent = "config.json download ho gaya — GitHub root mein upload karein.";
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        applyConfig(JSON.parse(await file.text()));
+        statusMsg.textContent = `${file.name} import ho gaya.`;
+      } catch {
+        statusMsg.textContent = "Invalid JSON file.";
+      }
+    });
+
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(jsonPreview.value);
+        statusMsg.textContent = "JSON clipboard mein copy ho gaya.";
+      } catch {
+        statusMsg.textContent = "Clipboard access nahi mila.";
+      }
+    });
+
+    document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+      localStorage.removeItem(DRAFT_KEY);
+      localStorage.removeItem(LIVE_KEY);
+      applyConfig({
+        portalName: "SurakshaSetu Motor Desk",
+        defaultTheme: "maroon",
+        slab: { min: 10000, max: 20000 },
+        defaultRtoZone: "DL",
+        defaultNcb: 0.25,
+        whatsappNumber: "917300384484",
+        submissionsWebhookUrl: "",
+        insurerFactors: DEFAULT_FACTORS,
+        payment: {
+          enabled: true,
+          heading: "UPI Payment & QR Code",
+          upiId: "7300384484@ybl",
+          payeeName: "SurakshaSetu Motor Desk",
+          convenienceFee: 0,
+          methods: { upi: true, netbanking: true, card: false },
+          instructions: "Pay Now par click karte hi QR PNG download hoga; mobile par UPI app bhi open hoga."
+        }
+      });
+      statusMsg.textContent = "Default settings restore ho gayin.";
+    });
+
+    document.getElementById("loadConfigBtn").addEventListener("click", async () => {
+      try {
+        const res = await fetch("./config.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("not found");
+        applyConfig(await res.json());
+        statusMsg.textContent = "Root config.json load ho gaya.";
+      } catch {
+        statusMsg.textContent = "config.json fetch nahi hua.";
+      }
+    });
+
+    document.getElementById("syncFeedBtn").addEventListener("click", fetchLiveSubmissions);
+
+    document.getElementById("toggleAutoPollBtn").addEventListener("click", (e) => {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        e.target.textContent = "Auto-Refresh: OFF";
+      } else {
+        fetchLiveSubmissions();
+        pollTimer = setInterval(fetchLiveSubmissions, 30000);
+        e.target.textContent = "Auto-Refresh: ON (30s)";
+      }
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const rows = getRequests();
+      const header = ["Applicant", "Insurer", "Car", "Quote", "Phone", "Status"];
+      const lines = [header.join(",")];
+      rows.forEach(r => {
+        const vals = [r.name, r.insurer, r.car, r.quote, r.phone, r.status || "Pending"]
+          .map(v => `"${String(v || "").replace(/"/g, '""')}"`);
+        lines.push(vals.join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "submissions.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("clearReqBtn").addEventListener("click", () => {
+      localStorage.removeItem(REQ_KEY);
+      renderRequests();
+      statusMsg.textContent = "Demo log clear ho gaya.";
+    });
+
+    document.getElementById("reqSearch").addEventListener("input", renderRequests);
+    document.getElementById("reqStatusFilter").addEventListener("change", renderRequests);
+
+    renderFactorInputs();
+    const savedFeedUrl = localStorage.getItem(FEED_URL_KEY);
+    if (savedFeedUrl) document.getElementById("liveFeedUrl").value = savedFeedUrl;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      if (saved) applyConfig(saved);
+      else syncPreview();
+    } catch {
+      syncPreview();
+    }
+  </script>
+</body>
+</html>
