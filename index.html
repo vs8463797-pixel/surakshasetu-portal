@@ -94,9 +94,14 @@
 
     .submit-btn { background: var(--primary); color: #fff; border: 1px solid var(--accent); padding: 0.9rem 1.25rem; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
     .submit-btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); padding: 0.7rem 1rem; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 0.5rem; }
     .summary { display: none; background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 1.25rem; border-radius: 10px; margin-top: 1rem; }
     .note { font-size: 0.85rem; color: var(--muted); }
     footer { background: var(--footer-bg); color: #e5e7eb; padding: 1.5rem 5%; text-align: center; font-size: 0.85rem; border-top: 2px solid var(--accent); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(38, 16, 24, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { max-width: 450px; width: 100%; text-align: center; border-color: var(--accent); margin: auto; display: grid; gap: 0.65rem; }
 
     .wa-float {
       position: fixed;
@@ -312,31 +317,49 @@
 
         <div id="paymentBox" class="card" style="padding:1rem;margin:0;">
           <h3 id="payHeading" style="font-size:1.05rem;margin-bottom:0.35rem;">UPI Payment &amp; QR Code</h3>
-          <p class="note" id="payInstructions">Pay Now par click karte hi QR PNG download hoga; mobile par UPI app bhi open hoga.</p>
+          <p class="note" id="payInstructions">Pay Now par click karte hi QR modal khulega; UTR submit karte hi admin dashboard mein record ho jayega.</p>
           <div id="payMethods" class="checks" style="margin-top:0.6rem;"></div>
-          <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:0.75rem;">
-            <canvas id="upiQrCanvas" width="180" height="180" style="border:1px solid var(--border);border-radius:10px;background:#fff;"></canvas>
-            <div style="display:flex;flex-direction:column;gap:0.6rem;flex:1;min-width:220px;">
-              <div class="note">
-                UPI ID: <strong id="upiIdText">9057384484@amazonpay</strong> |
-                Payee: <strong id="payeeText">SurakshaSetu Motor Desk</strong> |
-                Amount: <strong id="upiAmountText">₹15,000</strong>
-              </div>
-              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                <button type="button" id="copyUpiBtn" class="theme-btn" style="color:var(--text);border-color:var(--border);">Copy UPI ID</button>
-                <a id="upiAppLink" href="#" class="select-btn" style="text-align:center;text-decoration:none;flex:1;">Open UPI App</a>
-              </div>
-              <button type="button" id="payNowQrBtn" class="submit-btn">Pay Now &amp; Download QR</button>
-              <div class="note" id="upiStatus">QR aur UPI link ready hain.</div>
-            </div>
+          <div class="row" style="margin-top:0.75rem;display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="openPayModalBtn" class="submit-btn">Open Payment QR &amp; UTR Modal</button>
+            <span class="note">UPI ID: <strong id="inlineUpiText">9057384484@amazonpay</strong></span>
           </div>
         </div>
 
-        <button class="submit-btn" type="submit">Submit Policy Request</button>
+        <button class="submit-btn" type="submit">Proceed to Payment &amp; Submit UTR</button>
       </form>
       <div id="summaryBox" class="summary"></div>
     </section>
   </main>
+
+  <div id="qrPaymentModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="card modal-card">
+      <h3 id="qrModalTitle" style="color:var(--primary);">Scan QR or Open UPI App to Pay</h3>
+      <p class="note">Payable Amount: <strong id="modalPayAmt" style="color:var(--primary);">₹15,000</strong></p>
+
+      <div style="background:#ffffff;padding:12px;border:1px solid var(--border);border-radius:12px;display:inline-block;margin:0 auto;">
+        <img id="merchantQrImg" src="" alt="SurakshaSetu Payment QR" style="width:200px;height:200px;object-fit:contain;display:block;" />
+      </div>
+
+      <p class="note">
+        UPI ID: <strong id="displayUpiId">9057384484@amazonpay</strong>
+        <button type="button" class="theme-btn" id="copyUpiModalBtn" style="color:var(--text);border-color:var(--border);margin-left:6px;">Copy</button>
+      </p>
+
+      <a id="openUpiAppLink" href="upi://pay?pa=9057384484@amazonpay&pn=SurakshaSetu%20Motor%20Desk&cu=INR" style="display:block;text-decoration:none;background:#fef3c7;color:#5c0e24;border:1px solid #d97706;padding:11px;border-radius:10px;font-weight:700;">
+        Open UPI App (Manual Amount Entry)
+      </a>
+
+      <button type="button" class="btn-secondary" id="downloadQrModalBtn">Download QR Code (.PNG) Again</button>
+
+      <input id="payerNameInput" type="text" placeholder="Enter Your Full Name" />
+      <input id="payerAddressInput" type="text" placeholder="Enter Your Complete Address" />
+      <input id="utrRefInput" type="text" placeholder="Enter UPI Ref / UTR Number *" required />
+
+      <button type="button" class="submit-btn" id="submitUtrBtn">Submit UTR &amp; Complete Request</button>
+      <button type="button" class="btn-secondary" id="closeQrModalBtn">Cancel</button>
+      <p class="note" id="modalUpiStatus">QR ready hai.</p>
+    </div>
+  </div>
 
   <footer>
     <p>Demo Multi-Insurer Portal — Live policy issuance ke liye IRDAI compliance, insurer API/CKYC, aur encrypted backend zaroori hai.</p>
@@ -365,6 +388,7 @@
       defaultNcb: 0.25,
       whatsappNumber: "917300384484",
       submissionsWebhookUrl: "",
+      insurersCount: { private: 13, psu: 4 },
       insurerFactors: {
         "ICICI Lombard": 1.03,
         "HDFC ERGO": 1.04,
@@ -391,7 +415,7 @@
         payeeName: "SurakshaSetu Motor Desk",
         convenienceFee: 0,
         methods: { upi: true, netbanking: true, card: false },
-        instructions: "Pay Now par click karte hi QR PNG download hoga; mobile par UPI app bhi open hoga."
+        instructions: "Pay Now par click karte hi QR modal khulega; UTR submit karte hi admin dashboard mein record ho jayega."
       }
     };
 
@@ -416,6 +440,9 @@
     ];
 
     let portalConfig = structuredClone(DEFAULT_CONFIG);
+    let pendingSubmissionMeta = null;
+    let lastQrDataUrl = "";
+    let lastModalAmount = 15000;
 
     const insurerSelect = document.getElementById("insurer");
     const insurerGrid = document.getElementById("insurerGrid");
@@ -504,8 +531,7 @@
       box.style.display = "block";
       document.getElementById("payHeading").textContent = pay.heading || "UPI Payment & QR Code";
       document.getElementById("payInstructions").textContent = pay.instructions || DEFAULT_CONFIG.payment.instructions;
-      document.getElementById("upiIdText").textContent = getEffectiveUpiId();
-      document.getElementById("payeeText").textContent = (pay.payeeName || "SurakshaSetu Motor Desk").trim();
+      document.getElementById("inlineUpiText").textContent = getEffectiveUpiId();
 
       const methods = pay.methods || DEFAULT_CONFIG.payment.methods;
       const wrap = document.getElementById("payMethods");
@@ -532,63 +558,101 @@
       });
     }
 
-    function buildUpiUri(amount) {
-      const pay = portalConfig.payment || DEFAULT_CONFIG.payment;
-      const params = new URLSearchParams({
-        pa: getEffectiveUpiId(),
-        pn: (pay.payeeName || "SurakshaSetu Motor Desk").trim(),
-        am: String(Math.round(amount)),
-        cu: "INR",
-        tn: "Motor Insurance Quote"
-      });
-      return `upi://pay?${params.toString()}`;
-    }
-
-    async function drawQrMatrixOnCanvas(canvas, text) {
-      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
-        await window.QRCode.toCanvas(canvas, text, {
-          width: 180,
-          margin: 2,
-          errorCorrectionLevel: "M",
-          color: { dark: "#111827", light: "#ffffff" }
-        });
-        return;
+    async function ensureQrLibrary() {
+      if (window.QRCode && typeof window.QRCode.toDataURL === "function") return true;
+      const sources = [
+        "./qrcode.min.js",
+        "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js",
+        "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js"
+      ];
+      for (const src of sources) {
+        try {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = src;
+            s.async = true;
+            s.onload = () => resolve();
+            s.onerror = () => reject(new Error("load failed"));
+            document.head.appendChild(s);
+          });
+          if (window.QRCode && typeof window.QRCode.toDataURL === "function") return true;
+        } catch {}
       }
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#991b1b";
-      ctx.font = "600 12px system-ui, sans-serif";
-      ctx.fillText("QR library unavailable", 28, 84);
-      ctx.fillText("Use UPI ID to pay", 34, 104);
+      return false;
     }
 
-    async function syncUpiPaymentWidget() {
-      const { clampedTotal } = calculatePremium();
+    async function openQrPaymentModal(amount, meta = null) {
+      lastModalAmount = Math.round(Number(amount) || 15000);
+      pendingSubmissionMeta = meta;
+
       const upiId = getEffectiveUpiId();
-      document.getElementById("upiIdText").textContent = upiId;
-      document.getElementById("upiAmountText").textContent = `₹${clampedTotal.toLocaleString("en-IN")}`;
-      const uri = buildUpiUri(clampedTotal);
-      document.getElementById("upiAppLink").href = uri;
-      await drawQrMatrixOnCanvas(document.getElementById("upiQrCanvas"), uri);
+      const payee = (portalConfig.payment?.payeeName || "SurakshaSetu Motor Desk").trim();
+
+      document.getElementById("displayUpiId").textContent = upiId;
+      document.getElementById("modalPayAmt").textContent = `₹${lastModalAmount.toLocaleString("en-IN")}`;
+      document.getElementById("openUpiAppLink").href =
+        `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payee)}&cu=INR`;
+
+      if (meta) {
+        document.getElementById("payerNameInput").value = meta.name || "";
+        document.getElementById("payerAddressInput").value = meta.address || "";
+      }
+      document.getElementById("utrRefInput").value = "";
+
+      const upiWithAmt =
+        `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payee)}&am=${lastModalAmount}&cu=INR`;
+
+      const img = document.getElementById("merchantQrImg");
+      const status = document.getElementById("modalUpiStatus");
+      const ready = await ensureQrLibrary();
+
+      if (ready) {
+        try {
+          lastQrDataUrl = await window.QRCode.toDataURL(upiWithAmt, { width: 240, margin: 2 });
+          img.src = lastQrDataUrl;
+          status.textContent = "QR ready — scan karein ya UPI app se pay karke UTR daalein.";
+        } catch {
+          lastQrDataUrl = "";
+          img.removeAttribute("src");
+          status.textContent = `QR render nahi hua; UPI ID (${upiId}) se pay karein.`;
+        }
+      } else {
+        lastQrDataUrl = "";
+        img.removeAttribute("src");
+        status.textContent = `QR library load nahi hui; UPI ID (${upiId}) se pay karein.`;
+      }
+
+      document.getElementById("qrPaymentModal").classList.add("open");
     }
 
-    function downloadQrPng(amount) {
-      const canvas = document.getElementById("upiQrCanvas");
+    function closeQrPaymentModal() {
+      document.getElementById("qrPaymentModal").classList.remove("open");
+    }
+
+    function downloadPreparedQrAgain() {
+      if (!lastQrDataUrl) return;
       const a = document.createElement("a");
-      a.download = `upi-qr-${amount}.png`;
-      a.href = canvas.toDataURL("image/png");
+      a.download = `upi-qr-${lastModalAmount}.png`;
+      a.href = lastQrDataUrl;
       a.click();
     }
 
-    document.getElementById("copyUpiBtn").addEventListener("click", async () => {
+    document.getElementById("copyUpiModalBtn").addEventListener("click", async () => {
       const upiId = getEffectiveUpiId();
       try {
         await navigator.clipboard.writeText(upiId);
-        document.getElementById("upiStatus").textContent = `UPI ID copied: ${upiId}`;
+        document.getElementById("modalUpiStatus").textContent = `UPI ID copied: ${upiId}`;
       } catch {
-        document.getElementById("upiStatus").textContent = `UPI ID: ${upiId}`;
+        document.getElementById("modalUpiStatus").textContent = `UPI ID: ${upiId}`;
       }
+    });
+
+    document.getElementById("downloadQrModalBtn").addEventListener("click", downloadPreparedQrAgain);
+    document.getElementById("closeQrModalBtn").addEventListener("click", closeQrPaymentModal);
+
+    document.getElementById("openPayModalBtn").addEventListener("click", async () => {
+      const { clampedTotal } = calculatePremium();
+      await openQrPaymentModal(clampedTotal, null);
     });
 
     function renderInsurerGrid() {
@@ -630,34 +694,23 @@
         btn.addEventListener("click", () => {
           insurerSelect.value = btn.dataset.name;
           renderInsurerGrid();
-          syncUpiPaymentWidget();
+          calculatePremium();
           document.getElementById("apply").scrollIntoView({ behavior: "smooth" });
         });
       });
     }
 
-    document.getElementById("payNowQrBtn").addEventListener("click", async () => {
-      await syncUpiPaymentWidget();
-      const { clampedTotal } = calculatePremium();
-      downloadQrPng(clampedTotal);
-      const uri = buildUpiUri(clampedTotal);
-      document.getElementById("upiStatus").textContent = `QR download ho gaya (₹${clampedTotal.toLocaleString("en-IN")}). UPI app open ho raha hai...`;
-      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-        window.location.href = uri;
-      }
-    });
-
     document.querySelectorAll('input[name="car"]').forEach(radio => {
       radio.addEventListener("change", () => {
         idvInput.value = radio.dataset.idv;
         renderInsurerGrid();
-        syncUpiPaymentWidget();
+        calculatePremium();
       });
     });
 
     [insurerSelect, idvInput, rtoSelect, ncbSelect, ...document.querySelectorAll(".addon")].forEach(el => {
-      el.addEventListener("change", () => { renderInsurerGrid(); syncUpiPaymentWidget(); });
-      el.addEventListener("input", () => { renderInsurerGrid(); syncUpiPaymentWidget(); });
+      el.addEventListener("change", () => { renderInsurerGrid(); calculatePremium(); });
+      el.addEventListener("input", () => { renderInsurerGrid(); calculatePremium(); });
     });
 
     searchInput.addEventListener("input", renderInsurerGrid);
@@ -684,41 +737,68 @@
       const { clampedTotal, rawTotal } = calculatePremium();
       const car = document.querySelector('input[name="car"]:checked').value;
       const insurer = insurerSelect.value;
-      const name = document.getElementById("fullName").value;
-      const phone = document.getElementById("phone").value;
-      const altPhone = document.getElementById("altPhone").value || "N/A";
-      const pan = document.getElementById("pan").value.toUpperCase();
+      const name = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const altPhone = document.getElementById("altPhone").value.trim() || "N/A";
+      const pan = document.getElementById("pan").value.trim().toUpperCase();
+      const address = document.getElementById("address").value.trim();
       const rtoCode = rtoSelect.options[rtoSelect.selectedIndex]?.dataset?.code || "DL";
       const p1 = document.getElementById("photo1").files[0]?.name || "";
       const p2 = document.getElementById("photo2").files[0]?.name || "";
 
-      const entry = {
-        submittedAt: new Date().toISOString(),
+      await openQrPaymentModal(clampedTotal, {
         name,
+        address,
         insurer,
         car,
-        quote: `₹${clampedTotal.toLocaleString("en-IN")}`,
         phone,
+        altPhone,
+        pan,
         rto: rtoCode,
-        status: "Pending"
+        rawTotal,
+        photos: `${p1}, ${p2}`
+      });
+    });
+
+    document.getElementById("submitUtrBtn").addEventListener("click", async () => {
+      const utr = document.getElementById("utrRefInput").value.trim();
+      if (!utr) {
+        document.getElementById("modalUpiStatus").textContent = "Pehle UPI Ref / UTR number daalein.";
+        return;
+      }
+
+      const payerName = document.getElementById("payerNameInput").value.trim() || pendingSubmissionMeta?.name || "-";
+      const payerAddress = document.getElementById("payerAddressInput").value.trim() || pendingSubmissionMeta?.address || "-";
+      const meta = pendingSubmissionMeta || {};
+
+      const entry = {
+        submittedAt: new Date().toISOString(),
+        name: payerName,
+        address: payerAddress,
+        insurer: meta.insurer || insurerSelect.value || "-",
+        car: meta.car || document.querySelector('input[name="car"]:checked').value,
+        quote: `₹${lastModalAmount.toLocaleString("en-IN")}`,
+        phone: meta.phone || document.getElementById("phone").value.trim() || "-",
+        rto: meta.rto || rtoSelect.options[rtoSelect.selectedIndex]?.dataset?.code || "DL",
+        utr,
+        status: "Recorded"
       };
 
       try {
         const existing = JSON.parse(localStorage.getItem(REQ_KEY) || "[]");
         existing.unshift(entry);
-        localStorage.setItem(REQ_KEY, JSON.stringify(existing.slice(0, 100)));
+        localStorage.setItem(REQ_KEY, JSON.stringify(existing.slice(0, 200)));
       } catch {}
 
       await sendSubmissionToDesk(entry);
 
+      closeQrPaymentModal();
       summaryBox.style.display = "block";
       summaryBox.innerHTML = `
-        <strong>Request Recorded (Demo)</strong><br />
-        Insurer: <strong>${insurer}</strong> | Car: <strong>${car}</strong> | RTO: <strong>${rtoCode}</strong><br />
-        Final Slab Quote: <strong>₹${clampedTotal.toLocaleString("en-IN")}</strong> (Raw: ₹${rawTotal.toLocaleString("en-IN")})<br />
-        Applicant: ${name} | Mobile: ${phone} | Alternate Mobile: ${altPhone}<br />
-        PAN: ${pan} | Aadhaar: [Aadhaar Redacted]<br />
-        Compulsory Photos: ${p1}, ${p2}
+        <strong>UTR Recorded (No Approval Required)</strong><br />
+        UTR / Ref: <strong>${utr}</strong> | Amount: <strong>₹${lastModalAmount.toLocaleString("en-IN")}</strong><br />
+        Insurer: <strong>${entry.insurer}</strong> | Car: <strong>${entry.car}</strong> | RTO: <strong>${entry.rto}</strong><br />
+        Applicant: ${entry.name} | Mobile: ${entry.phone}
       `;
     });
 
@@ -764,7 +844,7 @@
 
       renderPaymentSection();
       renderInsurerGrid();
-      await syncUpiPaymentWidget();
+      calculatePremium();
     }
 
     initPortal();
